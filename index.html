@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For Janvi 💗</title>
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@300;400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{overflow:hidden;background:radial-gradient(circle,#fff0f6,#ffd6e8);font-family:'Poppins',sans-serif;height:100vh}
+
+.page{
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;
+  animation:pageIn .9s ease forwards;
+}
+.hidden{display:none}
+@keyframes pageIn{from{opacity:0;transform:scale(.9) translateY(30px)}to{opacity:1;transform:scale(1) translateY(0)}}
+
+.title{font-family:'Pacifico',cursive;font-size:40px;color:#ff3f81}
+.name{font-family:'Pacifico',cursive;font-size:48px;color:#ff2f7d;text-shadow:0 0 10px #ff6fae,0 0 25px #ff6fae,0 0 50px #ff2f7d;animation:neonPulse 2s infinite alternate;}
+@keyframes neonPulse{from{opacity:.9}to{opacity:1;text-shadow:0 0 15px #ff9fcf,0 0 35px #ff6fae,0 0 70px #ff2f7d}}
+.text{font-size:18px;margin-top:14px;color:#555;line-height:1.6}
+
+.buttons{margin-top:28px;display:flex;gap:22px}
+button{padding:14px 32px;border:none;border-radius:40px;font-size:18px}
+.yes{background:#ff2f7d;color:white;box-shadow:0 0 25px #ff7ab8}
+.no{background:#f0f0f0;position:relative}
+
+/* GOLU-MOLU GIF */
+.golu{width:220px;animation:floatTilt 3.5s ease-in-out infinite;z-index:2}
+@keyframes floatTilt{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-18px) rotate(2deg)}}
+
+/* CANVAS */
+#effects{position:absolute;inset:0;pointer-events:none;z-index:1}
+
+/* CURSOR */
+.cursor{opacity:.7;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* POPUP */
+#popup{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);justify-content:center;align-items:center;z-index:5}
+#popup .box{background:white;padding:28px;border-radius:40px;text-align:center;animation:pop 1s ease}
+#popup .box h2{font-family:'Pacifico';color:#ff2f7d;font-size:30px}
+#popup .box button{margin-top:15px;background:#ff4f8b;color:white}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+</style>
+</head>
+<body>
+
+<canvas id="effects"></canvas>
+
+<!-- PAGE 1 -->
+<div class="page" id="p1">
+  <img src="golu.gif" class="golu">
+  <div class="title">Hey 💗</div>
+  <div class="name">Janvi</div>
+  <div class="text">Can I ask you something?</div>
+  <div class="buttons">
+    <button class="yes" id="yes1">YES 💖</button>
+    <button class="no" id="no1">NO 🙈</button>
+  </div>
+</div>
+
+<!-- PAGE 2 -->
+<div class="page hidden" id="p2">
+  <div class="title">Just For You 🌸</div>
+  <div class="name">Janvi 💗</div>
+  <div class="text">“Tum meri zindagi ka sukoon ho Janvi, jo lafzon mein nahi balki har saans mein mehsoos hota hai.”</div>
+  <div class="buttons"><button class="yes" id="yes2">YES 💞</button></div>
+</div>
+
+<!-- PAGE 3 -->
+<div class="page hidden" id="p3">
+  <div class="title">I Knew It 💖</div>
+  <div class="name">Janvi</div>
+  <div class="text" id="typing"></div>
+</div>
+
+<!-- FINAL POPUP -->
+<div id="popup">
+  <div class="box">
+    <h2>Janvi 💞</h2>
+    <p class="text">Will you be my Valentine? 🌹</p>
+    <button id="finalYes">YES 💗</button>
+  </div>
+</div>
+
+<audio id="music" src="music.mp3" loop></audio>
+
+<script>
+const canvas=document.getElementById("effects");
+const ctx=canvas.getContext("2d");
+canvas.width=window.innerWidth; canvas.height=window.innerHeight;
+
+let particles=[]; // hearts/confetti/petals
+const colors=["💖","💗","❤️","✨","💫","🌸"];
+
+// pages & buttons
+const yes1=document.getElementById("yes1"),
+      yes2=document.getElementById("yes2"),
+      no1=document.getElementById("no1"),
+      p1=document.getElementById("p1"),
+      p2=document.getElementById("p2"),
+      p3=document.getElementById("p3"),
+      popup=document.getElementById("popup"),
+      finalYes=document.getElementById("finalYes"),
+      typing=document.getElementById("typing"),
+      music=document.getElementById("music");
+
+// PAGE NAVIGATION
+yes1.onclick=()=>{
+  p1.classList.add("hidden"); p2.classList.remove("hidden");
+  music.play().catch(()=>{}); createParticles(150);
+  requestAnimationFrame(animateParticles);
+}
+yes2.onclick=()=>{
+  p2.classList.add("hidden"); p3.classList.remove("hidden"); typeText();
+  setTimeout(()=>{popup.style.display="flex"},4000);
+}
+no1.onmouseover=()=>{no1.style.left=Math.random()*260-130+"px"; no1.style.top=Math.random()*260-130+"px"}
+
+// FINAL POPUP YES
+finalYes.onclick=()=>{popup.innerHTML=`<div class="box"><h2>Janvi 💗</h2><p class="text">You made me the happiest ❤️</p></div>`};
+
+// TYPING
+function typeText(){
+  const txt="You just made my world brighter ✨\nHappy Valentine’s Day, Janvi 💖";
+  let i=0;
+  const t=setInterval(()=>{
+    typing.innerHTML=txt.slice(0,i)+"<span class='cursor'>|</span>";
+    i++;
+    if(i>txt.length) clearInterval(t);
+  },45);
+}
+
+// PARTICLE SYSTEM
+function createParticles(count){
+  for(let i=0;i<count;i++){
+    particles.push({
+      x:Math.random()*canvas.width,
+      y:canvas.height+Math.random()*100,
+      size:Math.random()*20+18,
+      char:colors[Math.floor(Math.random()*colors.length)],
+      speed:Math.random()*2+1,
+      sway:Math.random()*0.02+0.01,
+      angle:Math.random()*Math.PI*2
+    });
+  }
+}
+
+// ANIMATE PARTICLES (beat synced)
+function animateParticles(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  particles.forEach(p=>{
+    const scale=Math.sin(Date.now()/200+p.angle)*5;
+    ctx.font=p.size+"px Arial";
+    ctx.fillText(p.char,p.x + Math.sin(p.angle)*15, p.y - scale);
+    p.y -= p.speed + scale/15;
+    p.angle+=p.sway;
+  });
+  requestAnimationFrame(animateParticles);
+}
+
+// resize canvas
+window.onresize=()=>{canvas.width=window.innerWidth; canvas.height=window.innerHeight}
+</script>
+
+</body>
+</html>
